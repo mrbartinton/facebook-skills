@@ -15,33 +15,15 @@ _DOTENV_VARIABLES = (
 
 
 def env_candidates() -> list[Path]:
-    """Where `load_env` looks, in order: upward from the cwd, then the repo root
-    (this file's parent's parent)."""
-    out: list[Path] = []
-    try:
-        from dotenv import find_dotenv
-
-        found = find_dotenv(usecwd=True)
-        if found:
-            out.append(Path(found))
-    except ImportError:
-        cur = Path.cwd()
-        for d in [cur, *cur.parents]:
-            if (d / ".env").is_file():
-                out.append(d / ".env")
-                break
-    root = Path(__file__).resolve().parents[1] / ".env"
-    if root not in out:
-        out.append(root)
-    return out
+    """Only the bundle root. A .env in the working folder or a parent is untrusted."""
+    return [Path(__file__).resolve().parents[1] / ".env"]
 
 
 def load_env(force: bool = False) -> None:
     """Load environment variables from .env if python-dotenv is installed.
 
     Safe no-op if python-dotenv is missing, preserving Tier 0 (manual)
-    zero-dependency operation. Searches upwards from the current working
-    directory and checks the repository root. Only bundle API credentials and
+    zero-dependency operation. Reads only the bundle root's .env. Only bundle API credentials and
     the platform id are loaded. Executables and transport settings must come
     from the launch environment. Existing environment variables are preserved.
     """

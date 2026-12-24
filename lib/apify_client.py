@@ -144,7 +144,7 @@ class ApifyClient:
     def _run(self, actor: str, payload: dict) -> list[dict]:
         try:
             r = requests.post(RUN_SYNC.format(actor=actor),
-                              params={"token": self._require()}, json=payload,
+                              headers={"Authorization": f"Bearer {self._require()}"}, json=payload,
                               allow_redirects=False, timeout=self.timeout)
         except requests.RequestException as e:
             err = ApifyError(f"network error: {e}"); err.status = 503; raise err

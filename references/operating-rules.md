@@ -39,14 +39,14 @@ variable is not set in the shell.
 python3 -m pip install -r "$B/requirements.txt"
 
 # parse a URL
-PYTHONPATH="$B" python3 -c 'from lib import parse_facebook_url; print(parse_facebook_url("https://www.facebook.com/PAGE/posts/ID"))'
+PYTHONPATH="$B" python3 -P -c 'from lib import parse_facebook_url; print(parse_facebook_url("https://www.facebook.com/PAGE/posts/ID"))'
 
 # read a Page's stats or a post's commenters (needs APIFY_TOKEN; without it, ask the user to paste)
-PYTHONPATH="$B" python3 -c 'from lib import ApifyClient; print(ApifyClient().fetch_page_stats("https://www.facebook.com/PAGE"))'
-PYTHONPATH="$B" python3 -c 'from lib import ApifyClient; print(ApifyClient().fetch_post_commenters("https://www.facebook.com/PAGE/posts/ID", max_comments=25))'
+PYTHONPATH="$B" python3 -P -c 'from lib import ApifyClient; print(ApifyClient().fetch_page_stats("https://www.facebook.com/PAGE"))'
+PYTHONPATH="$B" python3 -P -c 'from lib import ApifyClient; print(ApifyClient().fetch_post_commenters("https://www.facebook.com/PAGE/posts/ID", max_comments=25))'
 
 # publish an approved Page post (Publora key set; else it returns the copy-paste block)
-PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="post", draft_text=open("post.txt").read(), target_url="https://www.facebook.com/PAGE"))'
+PYTHONPATH="$B" python3 -P -c 'import lib; print(lib.publish(kind="post", draft_text=open("post.txt").read(), approval="<the user's exact reply>", target_url="https://www.facebook.com/PAGE"))'
 
 # where the author's memory is, and which Voice Profile and Story Bank to read
 # (from the user's working folder: no cd, the lookup starts in the current folder)
@@ -55,7 +55,7 @@ python3 "$B/scripts/memory.py" where --plugin-data "<the skill's CLAUDE_PLUGIN_D
 
 `kind` is `post` (short), `story` (long) or `comment`; a comment reply always
 comes back as a copy-paste block. Add `scheduled_time="<ISO 8601 UTC>"` to
-schedule. `.env` is read from the working folder. Keys and what each unlocks
+schedule. `.env` is read only from the bundle root. Keys and what each unlocks
 are in `README.md` and `.env.example`.
 
 ## Publishing to a Page

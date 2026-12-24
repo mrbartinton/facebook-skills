@@ -81,7 +81,7 @@ comments on your Page (use `fb-engagement-drafter`).
    container (short post or story post), shape used, char count (flag if it
    crosses the 80-char sweet spot), whether a link moved to the first comment,
    primary goal.
-10. **On approval.** Publish via `lib.publish(kind="post", draft_text=<approved>,
+10. **On approval.** Publish via `lib.publish(kind="post", draft_text=<approved>, approval=<the user's exact reply>,
     target_url="https://www.facebook.com/YourPage",
     platforms=[<FACEBOOK_PLATFORM_ID>], scheduled_time=<iso_or_None>)`. For a
     deliberate long story post, pass `kind="story"`. The wrapper handles Publora /

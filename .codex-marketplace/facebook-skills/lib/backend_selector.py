@@ -121,6 +121,7 @@ def publish(
     kind: PublishKind,
     draft_text: str,
     target_url: str,
+    approval: str = "",
     **kwargs: Any,
 ) -> Optional[dict]:
     """Dispatch a draft to the active backend.
@@ -157,6 +158,12 @@ def publish(
             "mode": "manual",
             "message": manual_mode_message(draft_text, target_url, kind=kind),
         }
+
+    from .memory import is_explicit_yes
+
+    if not (is_explicit_yes(approval)
+            or approval.strip(" .!").lower() in ("post", "post it", "publish", "schedule")):
+        raise PermissionError("publish() needs approval=<the user's exact reply>, a plain yes")
 
     if backend == "publora":
         # Local import so manual-tier users never need `requests` installed.

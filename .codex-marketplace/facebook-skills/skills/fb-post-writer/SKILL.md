@@ -97,7 +97,7 @@ shapes (lead here). FB8-FB10 are longer story shapes (use on purpose).
 6. **Optional audit.** Invoke `fb-humanizer --mode audit` for a pass-fail check.
 7. **Judge, then the approval card.** If the author has a rubric or gold posts, first hand the draft to `fb-humanizer --mode judge`: a clean-context check against their rules, at most 3 revise-and-judge rounds, then the draft goes to the author with whatever is still open (contract: `../fb-humanizer/sub-skills/judge.md`). No `[MY TAKE]` may remain on the card, and the card shows the judge result if one ran. Show: formula used, full draft, char count (flag if it
    crosses the 80-char sweet spot), suggested posting window, primary goal.
-8. **On approval.** Call `lib.publish(kind="post", draft_text=<approved>,
+8. **On approval.** Call `lib.publish(kind="post", draft_text=<approved>, approval=<the user's exact reply>,
    target_url="https://www.facebook.com/YourPage", platforms=[<FACEBOOK_PLATFORM_ID>],
    scheduled_time=<iso_or_None>)`. For a deliberate long story post, pass
    `kind="story"`. The wrapper handles Publora / manual / diy routing.
