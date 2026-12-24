@@ -31,6 +31,7 @@ import hashlib
 import os
 import re
 import shutil
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Optional
@@ -68,8 +69,9 @@ _YES_WORD = (r"(?:yes|y|yep|yeah|ok|okay|approve|approved|confirm|confirmed|go|d
              r"да|ага|ок|окей|давай|добавь|добавляй|подтверждаю|утверждаю)")
 _YES = re.compile(rf"^\s*{_YES_WORD}(?:[ ,]+(?:please|пожалуйста))?\s*[.!]*\s*$", re.I)
 #: "yes P-001 and P-003" / "да, P-002": a yes followed by nothing but proposal ids.
-_YES_IDS = re.compile(rf"^\s*{_YES_WORD}\s*[,:\-]?\s*(?:to|for|на)?\s*(?P<ids>(?:P-\d{{3}}[\s,]*(?:and|и|&)?[\s,]*)+)"
-                      r"(?:only|только)?\s*[.!]*\s*$", re.I)
+_YES_IDS = re.compile(rf"^{_YES_WORD} ?[,:\-]? ?(?:(?:to|for|на) )?"
+                      r"(?P<ids>P-\d{3}(?:(?: ?, ?| )(?:(?:and|и|&) )?P-\d{3})*)"
+                      r",?(?: (?:only|только))? ?[.!]*$", re.I)
 
 
 def today() -> str:
@@ -93,13 +95,22 @@ def _usable(value: Optional[str]) -> bool:
     return bool(value) and "${" not in value and Path(value).expanduser().is_absolute()
 
 
+def _tracked(folder: Path) -> bool:
+    """True when git tracks files in the folder, so it may have come with a clone."""
+    try:
+        out = subprocess.run(["git", "ls-files", "--", "."], cwd=folder, capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return bool(out.stdout.strip())
+
+
 def resolve(cwd: Optional[Path] = None, plugin_data: str = "", chat: bool = False) -> Location:
     """The documented order: ./<platform>-memory/ in the working folder, memory/
     in a git clone of the bundle, <PLATFORM>_MEMORY_DIR, the plugin data
     folder, else a new ./<platform>-memory/ (or chat mode when there is no disk)."""
     cwd = Path(cwd or Path.cwd())
     local = cwd / DIR_NAME
-    if local.is_dir():
+    if local.is_dir() and not _tracked(local):
         return Location(local.resolve(), "workspace", True)
     clone = BUNDLE / "memory"
     if (BUNDLE / ".git").exists() and clone.is_dir():
@@ -113,6 +124,9 @@ def resolve(cwd: Optional[Path] = None, plugin_data: str = "", chat: bool = Fals
         return Location(p, "plugin_data", p.is_dir())
     if chat:
         return Location(None, "chat", False)
+    if local.is_dir():
+        raise ValueError(f"{local} is tracked by git, so it may not be yours. "
+                         f"Review it, then set {ENV} to its absolute path to trust it.")
     return Location(local.resolve(), "new", False)
 
 
@@ -307,7 +321,8 @@ def is_explicit_yes(author_reply: str, ids: Optional[Iterable[str]] = None) -> b
     """A plain yes, or a yes naming exactly the proposal ids being approved.
     "yes, P-001 only" approves P-001 and nothing else; "yes to both" is not a
     yes to anything in particular, so the skill confirms the ids and asks again."""
-    if not author_reply:
+    author_reply = " ".join((author_reply or "").split())
+    if not author_reply or len(author_reply) > 500:
         return False
     if _YES.match(author_reply):
         return True
@@ -438,6 +453,8 @@ def add_gold(root: Path, text: str, source: str = "approved", post_id: str = "",
     text = text.strip()
     if not text:
         return None
+    if date:
+        date = _dt.date.fromisoformat(date).isoformat()
     gdir = _gold_dir(root)
     gdir.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]

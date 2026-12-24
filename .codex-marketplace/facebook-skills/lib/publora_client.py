@@ -17,8 +17,7 @@ in the CORS allowlist, so browser calls fail preflight).
 
 Design note: this client is deliberately minimal. Skills call exactly one
 method per action, after the user has approved a draft rendered via
-`lib/approval.py`. Write methods retry on transient 408/429/5xx via the
-shared retry decorator.
+`lib/approval.py`. Only reads retry: a repeated write could post twice.
 """
 from __future__ import annotations
 import os
@@ -146,6 +145,7 @@ class PubloraClient:
 
     # ---- Connections (read) -----------------------------------------------
 
+    @_retry()
     def list_connections(self) -> list[dict[str, Any]]:
         """List connected social accounts with token health.
 
@@ -172,7 +172,6 @@ class PubloraClient:
 
     # ---- Internals --------------------------------------------------------
 
-    @_retry()
     def _post(self, path: str, json_body: dict[str, Any]) -> dict[str, Any]:
         r = self._session.post(
             self.BASE_URL + path, json=json_body, allow_redirects=False, timeout=self.timeout

@@ -131,7 +131,10 @@ def parse_facebook_url(url: str) -> ParsedFacebookUrl:
         return out
 
     text = _normalize_host(url)
-    parsed = urlparse(text)
+    try:
+        parsed = urlparse(text)
+    except ValueError:
+        return out
 
     # Reject non-Facebook hosts before any profile fallback. Without this, a
     # single-segment path on any host (twitter.com/elon, example.com/SomePage)

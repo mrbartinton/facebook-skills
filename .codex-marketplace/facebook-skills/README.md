@@ -337,7 +337,7 @@ client.create_post(
 )
 
 # Or use the high-level wrapper that handles manual / Publora / diy routing
-publish("post", draft_text="...", target_url="https://www.facebook.com/YourPage",
+publish("post", draft_text="...", approval="yes", target_url="https://www.facebook.com/YourPage",
         platforms=["facebook-112233445566"])
 ```
 

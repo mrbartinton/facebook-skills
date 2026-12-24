@@ -107,7 +107,6 @@ class PixfaroClient:
         while len(self._cache) > CACHE_MAX_ENTRIES:
             self._cache.popitem(last=False)
 
-    @_retry()
     def generate(
         self,
         prompt: str,
@@ -149,7 +148,6 @@ class PixfaroClient:
         self._cache_put(key, data)
         return data
 
-    @_retry()
     def edit(
         self,
         image_id: str,
